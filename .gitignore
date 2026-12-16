@@ -40,3 +40,6 @@ Thumbs.db
 *.swo
 .idea/
 .vscode/
+
+# Local DDEV state written by "ddev media"
+/.ddev/nginx/wp-media.conf

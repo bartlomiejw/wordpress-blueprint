@@ -38,7 +38,7 @@ repository makes the opposite the default:
 │   ├── workflows/ci.yml        # Quality, tests, build and E2E on every PR and push to main
 │   ├── workflows/deploy.yml    # Tag or manual deploy over rsync/SSH, environment-gated
 │   └── dependabot.yml          # Weekly Composer, npm and Actions updates
-├── .ddev/                      # Local development environment (nginx, MySQL, Mailpit, Xdebug)
+├── .ddev/                      # Local development environment (nginx, MySQL, Mailpit, Xdebug, `ddev media`)
 ├── docs/
 │   ├── architecture.md         # Vocabulary, boundaries, request flow
 │   └── adr/                    # Architecture decision records
@@ -92,6 +92,30 @@ ddev start                                         # https://site-project.ddev.s
 
 For a quick, disposable site without DDEV, `npm run env:start` starts wp-env
 on <http://localhost:8888> with the theme active and Site Core loaded.
+
+### Media from a remote environment
+
+Uploads of a real site often weigh tens of gigabytes. Instead of copying them,
+let DDEV fetch what is missing from one of your environments:
+
+```bash
+cp .ddev/media.env.sample .ddev/media.env   # set MEDIA_DEV, MEDIA_PREPROD, MEDIA_PROD
+ddev media            # use MEDIA_DEFAULT (dev)
+ddev media preprod    # or prod
+ddev media local      # serve local files only
+ddev media status
+```
+
+A request for a file under `/wp-content/uploads/` is served from disk when the
+file exists locally, so new uploads keep working. Otherwise nginx answers with a
+302 redirect to the same path on the chosen environment. Nothing is downloaded
+or cached, so the local uploads folder can stay empty. PHP code that reads
+attachment files from disk (image regeneration, imports) still needs the files
+locally.
+
+`node_modules` is excluded from Mutagen sync in `.ddev/mutagen/mutagen.yml`: the
+container never needs it, and syncing it keeps the CPU busy. Run
+`ddev mutagen reset` after changing that file.
 
 Theme development with file watching:
 
